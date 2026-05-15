@@ -40,7 +40,7 @@ var connectionString =
     $"Database={database};" +
     $"Username={user};" +
     $"Password={password};" +
-    $"SSL Mode=Prefer;" +
+    $"SSL Mode=Require;" +
     $"Trust Server Certificate=true;";
 
 // Registrar el contexto de la base de datos con la cadena de conexión
@@ -205,32 +205,73 @@ builder.Services.AddSwaggerGen(options =>
 });
 
 // Configuración de CORS
+var allowedOrigins = builder.Configuration
+    .GetSection("Cors:AllowedOrigins")
+    .Get<string[]>();
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("FrontendPolicy", policy =>
     {
-        policy.AllowAnyOrigin() 
-              .AllowAnyHeader()
-              .AllowAnyMethod();
+        if (builder.Environment.IsDevelopment())
+        {
+            policy.WithOrigins(
+                "http://localhost:4200",    // Angular
+                "http://localhost:3000"    // React
+            )
+            .AllowAnyHeader()
+            .AllowAnyMethod();
+        }
+        else
+        {
+            // Solo para desarrollo si no hay configuración
+            policy.AllowAnyHeader()
+                .AllowAnyMethod();
+        }
     });
 });
+
+
+
 
 var app = builder.Build();
 
 //  Middlewares y Pipeline
 app.UseMiddleware<ExceptionMiddleware>();
 
-if (app.Environment.IsDevelopment())
+// Configuración para entornos de desarrollo y producción
+app.UseSwagger();
+app.UseSwaggerUI(options =>
 {
-    app.UseSwagger();
-    app.UseSwaggerUI();
-}
+    options.SwaggerEndpoint("/swagger/v1/swagger.json", "SCGP API v1");
+});
 
-app.UseHttpsRedirection();
 
-app.UseAuthentication(); 
+app.MapGet("/", context =>
+{
+    context.Response.Redirect("/swagger/index.html");
+    return Task.CompletedTask;
+});
+
+
+app.UseCors("FrontendPolicy");
+
+
+// Soporte para la autenticación
+app.UseAuthentication();
 app.UseAuthorization();
 
+
+// Mapear controladores
 app.MapControllers();
 
-app.Run();
+
+if (app.Environment.IsDevelopment())
+{
+    app.Run();
+}
+else
+{
+    var apiPort = Environment.GetEnvironmentVariable("PORT") ?? "8080";
+    app.Run($"http://0.0.0.0:{apiPort}");
+}

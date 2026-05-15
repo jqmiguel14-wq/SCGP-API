@@ -1,0 +1,13 @@
+## Carpetas de Visual Studio (Las que causan el error de permiso)
+.vs/
+[Bb]in/
+[Oo]bj/
+
+## Archivos de usuario y configuración local
+*.user
+*.userosscache
+*.sln.doccache
+.env
+
+## Otros archivos temporales
+.DS_Store
