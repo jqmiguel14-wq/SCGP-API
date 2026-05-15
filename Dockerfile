@@ -7,7 +7,7 @@ WORKDIR /src
 # Copiar todo el proyecto
 COPY . .
 
-# Restaurar dependencias
+# Restaurar dependencias (Verifica que sea Solucion con 'c')
 RUN dotnet restore "SCGP.Solucion.sln"
 
 # Publicar la API
@@ -17,7 +17,8 @@ RUN dotnet publish "SCGP.Api.csproj" -c Release -o /app/publish /p:UseAppHost=fa
 # ===============================
 # RUNTIME
 # ===============================
-FROM mcr.microsoft.com/dotnet/aspnet:10.0
+# CORRECCIÓN: Usar la versión 8.0 para que coincida con tu proyecto
+FROM mcr.microsoft.com/dotnet/aspnet:8.0
 WORKDIR /app
 
 # Librerías necesarias (PostgreSQL / seguridad)
@@ -26,10 +27,8 @@ RUN apt-get update && apt-get install -y libgssapi-krb5-2 && rm -rf /var/lib/apt
 # Copiar la app publicada
 COPY --from=build /app/publish .
 
-# Render usa el puerto dinámico
-ENV ASPNETCORE_URLS=http://+:${PORT}
-
-# Exponer puerto (referencial)
+# Configuración para Render
+ENV ASPNETCORE_URLS=http://+:8080
 EXPOSE 8080
 
 # Ejecutar la API
