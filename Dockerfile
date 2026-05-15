@@ -8,7 +8,7 @@ WORKDIR /src
 COPY . .
 
 # Restaurar dependencias
-RUN dotnet restore "SCGP.Solution.sln"
+RUN dotnet restore "SCGP.Solucion.sln"
 
 # Publicar la API
 WORKDIR "/src/SCGP.Api"
