@@ -161,7 +161,19 @@ builder.Services.AddSwaggerGen(options =>
             * **Integración:** Salidas JSON optimizadas para Web y Mobile (React Native).
 
             ---
-            """
+            """,
+
+            Contact = new OpenApiContact
+            {
+                Name = "Miguel Quintana (Desarrollador Full Stack)",
+                Email = "jqmiguel14@gmail.com",
+                Url = new Uri("https://github.com/jqmiguel14-wq/SCGP-API")
+            },
+            License = new OpenApiLicense
+            {
+            Name = "MIT License",
+            Url = new Uri("https://opensource.org/licenses/MIT")
+            }
     });
 
     // 1. Definir el esquema de seguridad (JWT)
