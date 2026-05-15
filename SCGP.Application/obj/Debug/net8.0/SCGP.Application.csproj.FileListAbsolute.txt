@@ -1,0 +1,15 @@
+C:\Users\DELL\source\repos\SCGP.Solucion\SCGP.Application\bin\Debug\net8.0\SCGP.Application.deps.json
+C:\Users\DELL\source\repos\SCGP.Solucion\SCGP.Application\bin\Debug\net8.0\SCGP.Application.dll
+C:\Users\DELL\source\repos\SCGP.Solucion\SCGP.Application\bin\Debug\net8.0\SCGP.Application.pdb
+C:\Users\DELL\source\repos\SCGP.Solucion\SCGP.Application\bin\Debug\net8.0\SCGP.Domain.dll
+C:\Users\DELL\source\repos\SCGP.Solucion\SCGP.Application\bin\Debug\net8.0\SCGP.Domain.pdb
+C:\Users\DELL\source\repos\SCGP.Solucion\SCGP.Application\obj\Debug\net8.0\SCGP.Application.csproj.AssemblyReference.cache
+C:\Users\DELL\source\repos\SCGP.Solucion\SCGP.Application\obj\Debug\net8.0\SCGP.Application.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\DELL\source\repos\SCGP.Solucion\SCGP.Application\obj\Debug\net8.0\SCGP.Application.AssemblyInfoInputs.cache
+C:\Users\DELL\source\repos\SCGP.Solucion\SCGP.Application\obj\Debug\net8.0\SCGP.Application.AssemblyInfo.cs
+C:\Users\DELL\source\repos\SCGP.Solucion\SCGP.Application\obj\Debug\net8.0\SCGP.Application.csproj.CoreCompileInputs.cache
+C:\Users\DELL\source\repos\SCGP.Solucion\SCGP.Application\obj\Debug\net8.0\SCGP.App.9DC577B2.Up2Date
+C:\Users\DELL\source\repos\SCGP.Solucion\SCGP.Application\obj\Debug\net8.0\SCGP.Application.dll
+C:\Users\DELL\source\repos\SCGP.Solucion\SCGP.Application\obj\Debug\net8.0\refint\SCGP.Application.dll
+C:\Users\DELL\source\repos\SCGP.Solucion\SCGP.Application\obj\Debug\net8.0\SCGP.Application.pdb
+C:\Users\DELL\source\repos\SCGP.Solucion\SCGP.Application\obj\Debug\net8.0\ref\SCGP.Application.dll
