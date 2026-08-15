@@ -1,5 +1,4 @@
-﻿
-namespace SCGP.Domain.Entities
+﻿namespace SCGP.Domain.Entities
 {
     public class Ingreso
     {
@@ -7,12 +6,15 @@ namespace SCGP.Domain.Entities
         public string Descripcion { get; set; } = string.Empty;
         public decimal Monto { get; set; }
         public DateOnly Fecha { get; set; }
-        public string Origen { get; set; } = string.Empty; 
 
         // Llave Foránea hacia Usuario
         public int UsuarioId { get; set; }
+        public int OrigenIngresoId { get; set; }
+
+
 
         // Propiedad de Navegación
         public virtual Usuario Usuario { get; set; } = null!;
+        public virtual OrigenIngreso OrigenIngreso { get; set; } = null!;
     }
 }

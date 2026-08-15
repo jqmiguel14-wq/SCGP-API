@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
 namespace SCGP.Api.Request
 {
@@ -15,9 +15,8 @@ namespace SCGP.Api.Request
         [Required(ErrorMessage = "La fecha es obligatoria")]
         public DateOnly Fecha { get; set; }
 
-        [Required(ErrorMessage = "El tipo de pago es obligatorio (Efectivo, Tarjeta, etc.)")]
-        [MaxLength(50, ErrorMessage = "El tipo de pago no debe exceder los 50 caracteres")]
-        public string TipoPago { get; set; } = string.Empty;
+        [Required(ErrorMessage = "El tipo de pago es obligatorio")]
+        public int TipoPagoId { get; set; }
 
         [Required(ErrorMessage = "La categoría es obligatoria")]
         public int CategoriaId { get; set; }

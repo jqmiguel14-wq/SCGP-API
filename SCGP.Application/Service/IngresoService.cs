@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using SCGP.Application.DTOs.Ingreso;
 using SCGP.Application.Interface.Repository;
 using SCGP.Application.Interface.Service;
@@ -25,6 +25,13 @@ namespace SCGP.Application.Service
 
         public async Task<int> ContarPorUsuarioAsync(int usuarioId) =>
             await _repository.ContarPorUsuarioAsync(usuarioId);
+
+        public async Task<decimal> ObtenerTotalPorUsuarioAsync(
+            int usuarioId)
+                {
+                    return await _repository
+                        .ObtenerTotalPorUsuarioAsync(usuarioId);
+                }
 
         public async Task<IEnumerable<IngresoDto>> BuscarIngresosPorUsuarioDtosAsync(int usuarioId, string valor, int pagina, int tamaño)
         {
@@ -64,7 +71,9 @@ namespace SCGP.Application.Service
         {
             var entidad = _mapper.Map<Ingreso>(dto);
             await _repository.CrearAsync(entidad);
-            return _mapper.Map<IngresoDto>(entidad);
+
+            var resultado = await _repository.ObtenerPorIdAsync(entidad.Id);
+            return _mapper.Map<IngresoDto>(resultado!);
         }
 
         public async Task<IngresoDto> ActualizarAsync(int id, IngresoEditarDto dto)
@@ -74,7 +83,9 @@ namespace SCGP.Application.Service
 
             _mapper.Map(dto, registro);
             await _repository.ActualizarAsync(registro);
-            return _mapper.Map<IngresoDto>(registro);
+
+            var resultado = await _repository.ObtenerPorIdAsync(id);
+            return _mapper.Map<IngresoDto>(resultado!);
         }
 
         public async Task EliminarAsync(int id)

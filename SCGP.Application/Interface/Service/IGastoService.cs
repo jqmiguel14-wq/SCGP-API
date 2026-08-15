@@ -17,6 +17,7 @@ namespace SCGP.Application.Interface.Service
         Task<int> ContarPorUsuarioAsync(int usuarioId);
         Task<IEnumerable<GastoDto>> BuscarGastosPorUsuarioDtosAsync(int usuarioId, string valor, int pagina, int tamaño);
         Task<int> ContarBusquedaPorUsuarioAsync(int usuarioId, string valor);
+        Task<decimal> ObtenerTotalPorUsuarioAsync(int usuarioId);
 
         Task<GastoDto> CrearAsync(GastoCrearDto dto);
         Task<GastoDto> ActualizarAsync(int id, GastoEditarDto dto);

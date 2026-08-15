@@ -154,31 +154,6 @@ namespace SCGP.Infrastructure.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
-            modelBuilder.Entity("RefreshToken", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<DateTime>("Expiracion")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("Token")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<int>("UsuarioId")
-                        .HasColumnType("integer");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("UsuarioId");
-
-                    b.ToTable("RefreshTokens");
-                });
-
             modelBuilder.Entity("SCGP.Domain.Entities.Categoria", b =>
                 {
                     b.Property<int>("Id")
@@ -227,10 +202,8 @@ namespace SCGP.Infrastructure.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)");
 
-                    b.Property<string>("TipoPago")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)");
+                    b.Property<int>("TipoPagoId")
+                        .HasColumnType("integer");
 
                     b.Property<int>("UsuarioId")
                         .HasColumnType("integer");
@@ -238,6 +211,8 @@ namespace SCGP.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("CategoriaId");
+
+                    b.HasIndex("TipoPagoId");
 
                     b.HasIndex("UsuarioId");
 
@@ -264,10 +239,61 @@ namespace SCGP.Infrastructure.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)");
 
-                    b.Property<string>("Origen")
+                    b.Property<int>("OrigenIngresoId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("UsuarioId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrigenIngresoId");
+
+                    b.HasIndex("UsuarioId");
+
+                    b.ToTable("Ingresos");
+                });
+
+            modelBuilder.Entity("SCGP.Domain.Entities.OrigenIngreso", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Activo")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true);
+
+                    b.Property<string>("Nombre")
                         .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Nombre")
+                        .IsUnique();
+
+                    b.ToTable("OrigenesIngreso");
+                });
+
+            modelBuilder.Entity("SCGP.Domain.Entities.RefreshToken", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("Expiracion")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Token")
+                        .IsRequired()
+                        .HasColumnType("text");
 
                     b.Property<int>("UsuarioId")
                         .HasColumnType("integer");
@@ -276,7 +302,33 @@ namespace SCGP.Infrastructure.Migrations
 
                     b.HasIndex("UsuarioId");
 
-                    b.ToTable("Ingresos");
+                    b.ToTable("RefreshTokens");
+                });
+
+            modelBuilder.Entity("SCGP.Domain.Entities.TipoPago", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Activo")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true);
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Nombre")
+                        .IsUnique();
+
+                    b.ToTable("TiposPago");
                 });
 
             modelBuilder.Entity("SCGP.Domain.Entities.Usuario", b =>
@@ -402,22 +454,17 @@ namespace SCGP.Infrastructure.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("RefreshToken", b =>
-                {
-                    b.HasOne("SCGP.Domain.Entities.Usuario", "Usuario")
-                        .WithMany()
-                        .HasForeignKey("UsuarioId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Usuario");
-                });
-
             modelBuilder.Entity("SCGP.Domain.Entities.Gasto", b =>
                 {
                     b.HasOne("SCGP.Domain.Entities.Categoria", "Categoria")
                         .WithMany("Gastos")
                         .HasForeignKey("CategoriaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SCGP.Domain.Entities.TipoPago", "TipoPago")
+                        .WithMany("Gastos")
+                        .HasForeignKey("TipoPagoId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
@@ -429,21 +476,52 @@ namespace SCGP.Infrastructure.Migrations
 
                     b.Navigation("Categoria");
 
+                    b.Navigation("TipoPago");
+
                     b.Navigation("Usuario");
                 });
 
             modelBuilder.Entity("SCGP.Domain.Entities.Ingreso", b =>
                 {
+                    b.HasOne("SCGP.Domain.Entities.OrigenIngreso", "OrigenIngreso")
+                        .WithMany("Ingresos")
+                        .HasForeignKey("OrigenIngresoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("SCGP.Domain.Entities.Usuario", "Usuario")
                         .WithMany("Ingresos")
                         .HasForeignKey("UsuarioId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.Navigation("OrigenIngreso");
+
+                    b.Navigation("Usuario");
+                });
+
+            modelBuilder.Entity("SCGP.Domain.Entities.RefreshToken", b =>
+                {
+                    b.HasOne("SCGP.Domain.Entities.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.Navigation("Usuario");
                 });
 
             modelBuilder.Entity("SCGP.Domain.Entities.Categoria", b =>
+                {
+                    b.Navigation("Gastos");
+                });
+
+            modelBuilder.Entity("SCGP.Domain.Entities.OrigenIngreso", b =>
+                {
+                    b.Navigation("Ingresos");
+                });
+
+            modelBuilder.Entity("SCGP.Domain.Entities.TipoPago", b =>
                 {
                     b.Navigation("Gastos");
                 });

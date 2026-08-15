@@ -11,7 +11,7 @@ namespace SCGP.Api.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    [Authorize(Roles = "Admin, Cliente")] 
+    [Authorize(Roles = "Admin, Usuario")] 
     public class IngresoController : ControllerBase
     {
         private readonly IIngresoService _service;
@@ -41,6 +41,33 @@ namespace SCGP.Api.Controllers
                 var total = await _service.ContarPorUsuarioAsync(userId);
                 return Ok(new RespuestaPaginada<IngresoDto>(registros, total, pagina, tamaño));
             }
+        }
+
+        [HttpGet("mi-total")]
+        public async Task<ActionResult<decimal>> ObtenerMiTotal()
+        {
+            var userIdClaim =
+                User.FindFirst(
+                    ClaimTypes.NameIdentifier);
+
+
+            if (userIdClaim == null ||
+                !int.TryParse(
+                    userIdClaim.Value,
+                    out int usuarioId))
+            {
+                return Unauthorized(
+                    "No se pudo identificar al usuario.");
+            }
+
+
+            var total =
+                await _service
+                .ObtenerTotalPorUsuarioAsync(
+                    usuarioId);
+
+
+            return Ok(total);
         }
 
         [HttpGet("buscar")]
@@ -88,7 +115,7 @@ namespace SCGP.Api.Controllers
                 Monto = request.Monto,
                 Descripcion = request.Descripcion,
                 Fecha = request.Fecha,
-                Origen = request.Origen,
+                OrigenIngresoId = request.OrigenIngresoId,
                 UsuarioId = userId
             };
 
@@ -112,7 +139,8 @@ namespace SCGP.Api.Controllers
             {
                 Monto = request.Monto,
                 Descripcion = request.Descripcion,
-                Fecha = request.Fecha
+                Fecha = request.Fecha,
+                OrigenIngresoId = request.OrigenIngresoId
             };
 
             var registroActualizado = await _service.ActualizarAsync(id, dato);

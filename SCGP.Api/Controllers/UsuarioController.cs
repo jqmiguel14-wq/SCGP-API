@@ -40,5 +40,33 @@ namespace SCGP.Api.Controllers
 
             return Ok(registro);
         }
+
+        [HttpGet("resumen-financiero")]
+        [Authorize(Roles = "Admin")]
+        public async Task<ActionResult<
+    RespuestaPaginada<UsuarioResumenDto>>>
+        ObtenerResumenFinanciero(
+            [FromQuery] int pagina = 1,
+            [FromQuery] int tamanio = 10)
+            {
+                var registros =
+                    await _service
+                        .ObtenerResumenUsuariosAsync(
+                            pagina,
+                            tamanio);
+
+
+                var total =
+                    await _service
+                        .ContarAsync();
+
+
+                return Ok(
+                    new RespuestaPaginada<UsuarioResumenDto>(
+                        registros,
+                        total,
+                        pagina,
+                        tamanio));
+            }
     }
 }

@@ -9,5 +9,8 @@ namespace SCGP.Application.Interface.Service
         Task<UsuarioDto?> ObtenerPorIdAsync(int id);
         Task<IEnumerable<UsuarioDto>> ObtenerTodosAsync(int pagina, int tamano);
         Task<int> ContarAsync();
+        Task<IEnumerable<UsuarioResumenDto>> ObtenerResumenUsuariosAsync(
+        int pagina,
+        int tamano);
     }
 }

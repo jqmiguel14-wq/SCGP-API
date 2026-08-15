@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
 namespace SCGP.Api.Request
 {
@@ -16,7 +16,6 @@ namespace SCGP.Api.Request
         public DateOnly Fecha { get; set; }
 
         [Required(ErrorMessage = "El origen es obligatorio")]
-        [MaxLength(100, ErrorMessage = "El origen no debe exceder los 100 caracteres")]
-        public string Origen { get; set; } = string.Empty;
+        public int OrigenIngresoId { get; set; }
     }
 }

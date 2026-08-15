@@ -12,9 +12,9 @@
     "http": {
       "commandName": "Project",
       "dotnetRunMessages": true,
-      "launchBrowser": true,
-      "launchUrl": "swagger",
-      "applicationUrl": "http://localhost:5064",
+      "launchBrowser": false,
+      "launchUrl": "http://localhost:5064/swagger",
+      "applicationUrl": "http://0.0.0.0:5064",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development"
       }

@@ -22,7 +22,7 @@ namespace SCGP.Api.Controllers
         }
 
         [HttpGet]
-        [Authorize(Roles = "Admin, Cliente")]
+        [Authorize(Roles = "Admin, Usuario")]
         public async Task<ActionResult<RespuestaPaginada<GastoDto>>> ObtenerTodos([FromQuery] int pagina = 1, [FromQuery] int tamaño = 10)
         {
             // 1. Extraer el ID del usuario del Token (Claim NameIdentifier)
@@ -50,8 +50,33 @@ namespace SCGP.Api.Controllers
             }
         }
 
+        [HttpGet("mi-total")]
+        [Authorize(Roles = "Admin, Usuario")]
+        public async Task<ActionResult<decimal>> ObtenerMiTotal()
+        {
+            var userIdClaim =
+                User.FindFirst(
+                    System.Security.Claims.ClaimTypes.NameIdentifier);
+
+
+            if (userIdClaim == null ||
+                !int.TryParse(userIdClaim.Value, out int usuarioId))
+            {
+                return Unauthorized(
+                    "No se pudo identificar al usuario.");
+            }
+
+
+            var total =
+                await _service
+                .ObtenerTotalPorUsuarioAsync(usuarioId);
+
+
+            return Ok(total);
+        }
+
         [HttpGet("buscar")]
-        [Authorize(Roles = "Admin, Cliente")]
+        [Authorize(Roles = "Admin, Usuario")]
         public async Task<ActionResult<RespuestaPaginada<GastoDto>>> Buscar([FromQuery] string valor, [FromQuery] int pagina = 1, [FromQuery] int tamaño = 10)
         {
             // 1. Extraer el ID del usuario del Token JWT
@@ -80,7 +105,7 @@ namespace SCGP.Api.Controllers
         }
 
         [HttpGet("{id:int}", Name = "ObtenerGasto")]
-        [Authorize(Roles = "Admin, Cliente")]
+        [Authorize(Roles = "Admin, Usuario")]
         public async Task<ActionResult<GastoDto>> ObtenerGasto(int id)
         {
             // 1. Obtenemos el registro (asegúrate que el servicio devuelva el DTO o busca el objeto base)
@@ -102,7 +127,7 @@ namespace SCGP.Api.Controllers
         }
 
         [HttpPost]
-        [Authorize(Roles = "Admin, Cliente")]
+        [Authorize(Roles = "Admin, Usuario")]
         public async Task<ActionResult<GastoDto>> Crear([FromBody] GastoCrearRequest request)
         {
             if (!ModelState.IsValid) return BadRequest(ModelState);
@@ -116,7 +141,8 @@ namespace SCGP.Api.Controllers
                 Monto = request.Monto,
                 Fecha = request.Fecha,
                 CategoriaId = request.CategoriaId,
-                UsuarioId = userId // Ahora sí se asigna al usuario que está logueado
+                TipoPagoId = request.TipoPagoId,
+                UsuarioId = userId
             };
 
             var registroCreado = await _service.CrearAsync(dato);
@@ -124,7 +150,7 @@ namespace SCGP.Api.Controllers
         }
 
         [HttpPut("{id:int}")]
-        [Authorize(Roles = "Admin, Cliente")]
+        [Authorize(Roles = "Admin, Usuario")]
         public async Task<ActionResult<GastoDto>> Editar(int id, [FromBody] GastoEditarRequest request)
         {
             if (!ModelState.IsValid) return BadRequest(ModelState);
@@ -141,7 +167,8 @@ namespace SCGP.Api.Controllers
                 Descripcion = request.Descripcion,
                 Monto = request.Monto,
                 Fecha = request.Fecha,
-                CategoriaId = request.CategoriaId
+                CategoriaId = request.CategoriaId,
+                TipoPagoId = request.TipoPagoId
             };
 
             var registroActualizado = await _service.ActualizarAsync(id, dato);
@@ -149,7 +176,7 @@ namespace SCGP.Api.Controllers
         }
 
         [HttpDelete("{id:int}")]
-        [Authorize(Roles = "Admin, Cliente")]
+        [Authorize(Roles = "Admin, Usuario")]
         public async Task<IActionResult> Eliminar(int id)
         {
             // Seguridad: Verificar pertenencia antes de borrar

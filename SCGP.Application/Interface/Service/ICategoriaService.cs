@@ -12,7 +12,9 @@ namespace SCGP.Application.Interface.Service
         Task<int> ContarBusquedaAsync(string valor);
 
 
+
         Task<CategoriaDto> CrearAsync(CategoriaCrearDto dto);
         Task<CategoriaDto> ActualizarAsync(int id, CategoriaEditarDto dto);
+        Task EliminarAsync(int id);
     }
 }

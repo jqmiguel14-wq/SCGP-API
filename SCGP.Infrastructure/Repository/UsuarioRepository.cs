@@ -34,5 +34,19 @@ namespace SCGP.Infrastructure.Repository
                 .Take(tamano)
                 .ToListAsync();
         }
+
+        public async Task<IEnumerable<Usuario>> ObtenerUsuariosConMovimientosAsync(
+            int pagina,
+            int tamano)
+                {
+                    return await _context.Users
+                        .Include(u => u.Gastos)
+                        .Include(u => u.Ingresos)
+                        .AsNoTracking()
+                        .OrderBy(u => u.UserName)
+                        .Skip((pagina - 1) * tamano)
+                        .Take(tamano)
+                        .ToListAsync();
+                }
     }
 }

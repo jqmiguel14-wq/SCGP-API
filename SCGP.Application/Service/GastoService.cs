@@ -10,12 +10,18 @@ namespace SCGP.Application.Service
     {
         private readonly IGastoRepository _repository;
         private readonly ICategoriaRepository _categoriaRepository;
+        private readonly ITipoPagoRepository _tipoPagoRepository;
         private readonly IMapper _mapper;
 
-        public GastoService(IGastoRepository repository, ICategoriaRepository categoriaRepository, IMapper mapper)
+        public GastoService(
+            IGastoRepository repository,
+            ICategoriaRepository categoriaRepository,
+            ITipoPagoRepository tipoPagoRepository,
+            IMapper mapper)
         {
             _repository = repository;
             _categoriaRepository = categoriaRepository;
+            _tipoPagoRepository = tipoPagoRepository;
             _mapper = mapper;
         }
 
@@ -46,32 +52,104 @@ namespace SCGP.Application.Service
 
         public async Task<GastoDto> CrearAsync(GastoCrearDto dto)
         {
-            var categoriaExiste = await _categoriaRepository.ObtenerPorIdAsync(dto.CategoriaId);
+            var categoriaExiste =
+                await _categoriaRepository.ObtenerPorIdAsync(dto.CategoriaId);
+
             if (categoriaExiste == null)
-                throw new KeyNotFoundException("La categoría especificada no existe.");
+            {
+                throw new KeyNotFoundException(
+                    "La categoría especificada no existe.");
+            }
+
+            var tipoPagoExiste =
+                await _tipoPagoRepository.ObtenerPorIdAsync(dto.TipoPagoId);
+
+            if (tipoPagoExiste == null)
+            {
+                throw new KeyNotFoundException(
+                    "El tipo de pago especificado no existe.");
+            }
+
+            if (!tipoPagoExiste.Activo)
+            {
+                throw new InvalidOperationException(
+                    "El tipo de pago seleccionado está inactivo.");
+            }
 
             var entidad = _mapper.Map<Gasto>(dto);
+
             await _repository.CrearAsync(entidad);
 
-            var resultado = await _repository.ObtenerPorIdAsync(entidad.Id);
+            var resultado =
+                await _repository.ObtenerPorIdAsync(entidad.Id);
+
+            if (resultado == null)
+            {
+                throw new InvalidOperationException(
+                    "El gasto fue creado, pero no pudo recuperarse.");
+            }
+
             return _mapper.Map<GastoDto>(resultado);
         }
 
-        public async Task<GastoDto> ActualizarAsync(int id, GastoEditarDto dto)
+        public async Task<GastoDto> ActualizarAsync(
+            int id,
+            GastoEditarDto dto)
         {
             var registro = await _repository.ObtenerPorIdAsync(id);
-            if (registro == null)
-                throw new KeyNotFoundException("El gasto no fue encontrado.");
 
-            var categoriaExiste = await _categoriaRepository.ObtenerPorIdAsync(dto.CategoriaId);
+            if (registro == null)
+            {
+                throw new KeyNotFoundException(
+                    "El gasto no fue encontrado.");
+            }
+
+            var categoriaExiste =
+                await _categoriaRepository.ObtenerPorIdAsync(dto.CategoriaId);
+
             if (categoriaExiste == null)
-                throw new KeyNotFoundException("La categoría especificada no existe.");
+            {
+                throw new KeyNotFoundException(
+                    "La categoría especificada no existe.");
+            }
+
+            var tipoPagoExiste =
+                await _tipoPagoRepository.ObtenerPorIdAsync(dto.TipoPagoId);
+
+            if (tipoPagoExiste == null)
+            {
+                throw new KeyNotFoundException(
+                    "El tipo de pago especificado no existe.");
+            }
+
+            if (!tipoPagoExiste.Activo)
+            {
+                throw new InvalidOperationException(
+                    "El tipo de pago seleccionado está inactivo.");
+            }
 
             _mapper.Map(dto, registro);
+
             await _repository.ActualizarAsync(registro);
 
-            return _mapper.Map<GastoDto>(registro);
+            var resultado =
+                await _repository.ObtenerPorIdAsync(registro.Id);
+
+            if (resultado == null)
+            {
+                throw new InvalidOperationException(
+                    "El gasto fue actualizado, pero no pudo recuperarse.");
+            }
+
+            return _mapper.Map<GastoDto>(resultado);
         }
+
+        public async Task<decimal> ObtenerTotalPorUsuarioAsync(
+            int usuarioId)
+                {
+                    return await _repository
+                        .ObtenerTotalPorUsuarioAsync(usuarioId);
+                }
 
         public async Task<IEnumerable<GastoDto>> ObtenerGastosDtosAsync(int pagina, int tamaño)
         {

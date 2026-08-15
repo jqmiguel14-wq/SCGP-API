@@ -23,7 +23,7 @@ namespace SCGP.Api.Controllers
         }
 
         [HttpGet]
-        [Authorize(Roles = "Admin, Cliente")] // Ambos pueden ver las categorías
+        [Authorize(Roles = "Admin, Usuario")] // Ambos pueden ver las categorías
         public async Task<ActionResult<RespuestaPaginada<CategoriaDto>>> ObtenerTodos([FromQuery] int pagina = 1, [FromQuery] int tamaño = 10)
         {
             var registros = await _service.ObtenerCategoriasDtosAsync(pagina, tamaño);
@@ -32,7 +32,7 @@ namespace SCGP.Api.Controllers
         }
 
         [HttpGet("buscar")]
-        [Authorize(Roles = "Admin, Cliente")] // Ambos pueden buscar categorías
+        [Authorize(Roles = "Admin, Usuario")] // Ambos pueden buscar categorías
         public async Task<ActionResult<RespuestaPaginada<CategoriaDto>>> Buscar([FromQuery] string valor, [FromQuery] int pagina = 1, [FromQuery] int tamaño = 10)
         {
             var registros = await _service.BuscarCategoriasDtosAsync(valor, pagina, tamaño);
@@ -41,7 +41,7 @@ namespace SCGP.Api.Controllers
         }
 
         [HttpGet("{id:int}", Name = "ObtenerCategoria")]
-        [Authorize(Roles = "Admin, Cliente")]
+        [Authorize(Roles = "Admin, Usuario")]
         public async Task<ActionResult<CategoriaDto>> ObtenerCategoria(int id)
         {
             var registro = await _service.ObtenerPorIdAsync(id);
@@ -84,6 +84,32 @@ namespace SCGP.Api.Controllers
 
             var registroActualizado = await _service.ActualizarAsync(id, dato);
             return Ok(registroActualizado);
+        }
+
+        // --- SOLO EL ADMIN PUEDE ELIMINAR ---
+
+        [HttpDelete("{id:int}")]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> Eliminar(int id)
+        {
+            try
+            {
+                await _service.EliminarAsync(id);
+
+                return NoContent();
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return NotFound(ex.Message);
+            }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
         }
     }
 }
